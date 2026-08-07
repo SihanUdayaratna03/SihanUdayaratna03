@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sihan Udayaratna — 3D Profile Banner</title>
+<style>
+  :root{
+    --bg-0:#05070d;
+    --bg-1:#0d1117;
+    --accent:#38bdf8;
+    --accent-2:#58a6ff;
+    --accent-3:#a855f7;
+    --glow:#38bdf8;
+    --text-dim:#8b95a5;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    background:var(--bg-0);
+    overflow:hidden;
+    font-family:'Fira Code','Consolas','SF Mono',monospace;
+  }
+
+  /* ---------- particle canvas background ---------- */
+  #particles{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+  }
+
+  /* ---------- ambient background glow ---------- */
+  .backdrop{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 40%, rgba(56,189,248,0.14), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(168,85,247,0.10), transparent 70%),
+      linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+    pointer-events:none;
+  }
+
+  /* ---------- stage / perspective wrapper ---------- */
+  .stage{
+    position:relative;
+    z-index:2;
+    width:100%;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    perspective:1200px;
+    perspective-origin:50% 45%;
+  }
+
+  .scene{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:clamp(10px, 2vh, 22px);
+    transform-style:preserve-3d;
+    transition:transform .12s ease-out;
+    will-change:transform;
+    padding:5vh 5vw;
+  }
+
+  /* ---------- 3D extruded text ---------- */
+  .text3d{
+    position:relative;
+    transform-style:preserve-3d;
+    font-weight:800;
+    letter-spacing:2px;
+    text-align:center;
+    user-select:none;
+    cursor:default;
+  }
+
+  .name3d{
+    font-size:clamp(2.2rem, 8vw, 5.5rem);
+    text-transform:uppercase;
+  }
+
+  .role3d{
+    font-size:clamp(0.9rem, 2.4vw, 1.4rem);
+    font-weight:500;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--accent-2);
+  }
+
+  /* extrusion layers built from stacked text-shadow "steps" for depth,
+     plus a duplicated DOM layer behind for a solid slab + glow */
+  .text3d .face{
+    position:relative;
+    display:block;
+    background:linear-gradient(180deg, #ffffff 0%, var(--accent) 55%, var(--accent-2) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    transform:translateZ(14px);
+  }
+
+  .text3d .depth{
+    position:absolute;
+    inset:0;
+    display:block;
+    color:var(--accent-3);
+    opacity:.55;
+    z-index:-1;
+    filter:blur(.2px);
+  }
+  /* generate stepped depth copies via nth-of-type translateZ, set in JS-free CSS using multiple spans */
+  .depth[data-d="1"]{ transform:translateZ(12px) translate(0.6px,0.6px); }
+  .depth[data-d="2"]{ transform:translateZ(10px) translate(1.2px,1.2px); }
+  .depth[data-d="3"]{ transform:translateZ(8px)  translate(1.8px,1.8px); }
+  .depth[data-d="4"]{ transform:translateZ(6px)  translate(2.4px,2.4px); }
+  .depth[data-d="5"]{ transform:translateZ(4px)  translate(3.0px,3.0px); }
+  .depth[data-d="6"]{ transform:translateZ(2px)  translate(3.6px,3.6px); }
+  .depth[data-d="7"]{ transform:translateZ(0px)  translate(4.2px,4.2px); color:#000; opacity:.35; filter:blur(6px); }
+
+  .glow-pulse{
+    animation:glowPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes glowPulse{
+    0%,100%{ filter:drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 28px rgba(56,189,248,.35)); }
+    50%{ filter:drop-shadow(0 0 22px var(--glow)) drop-shadow(0 0 54px rgba(56,189,248,.55)); }
+  }
+
+  /* ---------- floating card / chip row ---------- */
+  .tagline{
+    margin-top:6px;
+    font-size:clamp(.75rem, 1.6vw, .95rem);
+    color:var(--text-dim);
+    letter-spacing:1px;
+    transform:translateZ(6px);
+  }
+
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin-top:14px;
+    transform:translateZ(20px);
+  }
+
+  .chip{
+    padding:6px 14px;
+    font-size:.75rem;
+    letter-spacing:1px;
+    color:var(--accent-2);
+    border:1px solid rgba(56,189,248,.35);
+    border-radius:999px;
+    background:rgba(56,189,248,.06);
+    backdrop-filter:blur(4px);
+    transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+  .chip:hover{
+    transform:translateZ(10px) scale(1.08);
+    box-shadow:0 0 18px rgba(56,189,248,.45);
+    background:rgba(56,189,248,.14);
+  }
+
+  /* ---------- theme picker ---------- */
+  .theme-picker{
+    position:fixed;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:5;
+    display:flex;
+    gap:10px;
+    padding:8px;
+    border-radius:14px;
+    background:rgba(13,17,23,.55);
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(8px);
+  }
+  .swatch{
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    cursor:pointer;
+    border:2px solid rgba(255,255,255,.25);
+    transition:transform .2s ease, border-color .2s ease;
+  }
+  .swatch:hover{ transform:scale(1.18); }
+  .swatch.active{ border-color:#fff; box-shadow:0 0 10px currentColor; }
+
+  /* ---------- theme variants ---------- */
+  body.theme-cyan{ --accent:#38bdf8; --accent-2:#58a6ff; --accent-3:#a855f7; --glow:#38bdf8; }
+  body.theme-sunset{ --accent:#fb923c; --accent-2:#f472b6; --accent-3:#facc15; --glow:#fb923c; }
+  body.theme-matrix{ --accent:#4ade80; --accent-2:#22c55e; --accent-3:#a3e635; --glow:#4ade80; }
+  body.theme-violet{ --accent:#c084fc; --accent-2:#818cf8; --accent-3:#f472b6; --glow:#c084fc; }
+
+  .hint{
+    position:fixed;
+    top:18px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:5;
+    color:var(--text-dim);
+    font-size:.7rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    opacity:.55;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:600px){
+    .stage{ perspective:700px; }
+    .depth[data-d="6"], .depth[data-d="7"]{ display:none; } /* trim extrusion on small screens */
+    .theme-picker{ bottom:14px; }
+  }
+
+  /* ---------- fallback for browsers without 3D transform support ---------- */
+  @supports not (transform-style:preserve-3d){
+    .scene{ transform:none !important; }
+    .text3d .depth{ display:none; }
+    .name3d .face{
+      text-shadow:0 1px 0 var(--accent-2), 0 2px 0 var(--accent-2), 0 3px 0 var(--accent-3),
+                  0 4px 12px rgba(56,189,248,.6);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .scene{ transition:none; }
+    .glow-pulse{ animation:none; }
+  }
+</style>
+</head>
+<body class="theme-cyan">
+
+  <canvas id="particles"></canvas>
+  <div class="backdrop"></div>
+  <div class="hint">move your mouse — tap + drag on mobile</div>
+
+  <div class="stage" id="stage">
+    <div class="scene" id="scene">
+
+      <div class="text3d name3d glow-pulse" id="nameEl">
+        <!-- depth layers injected by JS from CONFIG.name -->
+      </div>
+
+      <div class="text3d role3d" id="roleEl"><!-- injected --></div>
+
+      <div class="tagline" id="taglineEl"><!-- injected --></div>
+
+      <div class="chips" id="chipsEl"><!-- injected --></div>
+
+    </div>
+  </div>
+
+  <div class="theme-picker" id="themePicker">
+    <div class="swatch active" data-theme="theme-cyan"   style="background:#38bdf8;color:#38bdf8"></div>
+    <div class="swatch"        data-theme="theme-sunset" style="background:#fb923c;color:#fb923c"></div>
+    <div class="swatch"        data-theme="theme-matrix" style="background:#4ade80;color:#4ade80"></div>
+    <div class="swatch"        data-theme="theme-violet" style="background:#c084fc;color:#c084fc"></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     EDIT ME — everything shown on the banner lives here.
+     ============================================================ */
+  var CONFIG = {
+    name:     "Sihan Udayaratna",
+    role:     "Full-Stack Developer",
+    tagline:  "Computer Science Undergraduate · AI & ML Enthusiast",
+    chips:    ["JavaScript", "TypeScript", "React", "Node.js", "Python", "PostgreSQL"],
+    depthLayers: 7 // how many extrusion layers (1-7), lower = flatter/cheaper
+  };
+
+  /* ---------- build 3D extruded text (face + stacked depth layers) ---------- */
+  function buildText3D(container, str, layers){
+    container.innerHTML = "";
+    var i;
+    for(i = layers; i >= 1; i--){
+      var d = document.createElement("span");
+      d.className = "depth";
+      d.setAttribute("data-d", String(i));
+      d.textContent = str;
+      container.appendChild(d);
+    }
+    var face = document.createElement("span");
+    face.className = "face";
+    face.textContent = str;
+    container.appendChild(face);
+  }
+
+  var nameEl = document.getElementById("nameEl");
+  var roleEl = document.getElementById("roleEl");
+  var taglineEl = document.getElementById("taglineEl");
+  var chipsEl = document.getElementById("chipsEl");
+
+  buildText3D(nameEl, CONFIG.name, CONFIG.depthLayers);
+
+  var roleFace = document.createElement("span");
+  roleFace.className = "face";
+  roleFace.textContent = CONFIG.role;
+  roleEl.appendChild(roleFace);
+
+  taglineEl.textContent = CONFIG.tagline;
+
+  CONFIG.chips.forEach(function(c){
+    var chip = document.createElement("span");
+    chip.className = "chip";
+    chip.textContent = c;
+    chipsEl.appendChild(chip);
+  });
+
+  /* ---------- mouse / touch driven 3D tilt ---------- */
+  var stage = document.getElementById("stage");
+  var scene = document.getElementById("scene");
+  var targetX = 0, targetY = 0, curX = 0, curY = 0;
+  var maxTilt = 16; // degrees
+
+  function setTarget(clientX, clientY){
+    var rect = stage.getBoundingClientRect();
+    var relX = (clientX - rect.left) / rect.width;   // 0..1
+    var relY = (clientY - rect.top) / rect.height;   // 0..1
+    targetY = (relX - 0.5) * 2 * maxTilt;   // rotateY from left/right
+    targetX = -(relY - 0.5) * 2 * maxTilt;  // rotateX from up/down
+  }
+
+  window.addEventListener("mousemove", function(e){
+    setTarget(e.clientX, e.clientY);
+  }, { passive:true });
+
+  window.addEventListener("touchmove", function(e){
+    if(e.touches && e.touches.length){
+      setTarget(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive:true });
+
+  window.addEventListener("mouseleave", function(){
+    targetX = 0; targetY = 0;
+  });
+
+  (function raf(){
+    curX += (targetX - curX) * 0.08;
+    curY += (targetY - curY) * 0.08;
+    scene.style.transform = "rotateX(" + curX.toFixed(2) + "deg) rotateY(" + curY.toFixed(2) + "deg)";
+    requestAnimationFrame(raf);
+  })();
+
+  /* ---------- theme picker ---------- */
+  var picker = document.getElementById("themePicker");
+  picker.addEventListener("click", function(e){
+    var target = e.target.closest(".swatch");
+    if(!target) return;
+    document.body.className = target.getAttribute("data-theme");
+    picker.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("active"); });
+    target.classList.add("active");
+  });
+
+  /* ============================================================
+     lightweight particle field (vanilla canvas, capped for perf)
+     ============================================================ */
+  var canvas = document.getElementById("particles");
+  var ctx = canvas.getContext("2d");
+  var particles = [];
+  var PARTICLE_COUNT = window.innerWidth < 600 ? 35 : 80;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function initParticles(){
+    particles = [];
+    for(var i = 0; i < PARTICLE_COUNT; i++){
+      particles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.6 + 0.4,
+        vy: Math.random() * 0.25 + 0.05,
+        vx: (Math.random() - 0.5) * 0.15,
+        a: Math.random() * 0.5 + 0.15
+      });
+    }
+  }
+
+  function getGlowColor(){
+    return getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#38bdf8";
+  }
+
+  function tick(){
+    var w = window.innerWidth, h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+    var color = getGlowColor();
+    ctx.fillStyle = color;
+    for(var i = 0; i < particles.length; i++){
+      var p = particles[i];
+      p.y -= p.vy;
+      p.x += p.vx;
+      if(p.y < -10){ p.y = h + 10; p.x = Math.random() * w; }
+      if(p.x < -10) p.x = w + 10;
+      if(p.x > w + 10) p.x = -10;
+      ctx.globalAlpha = p.a;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("resize", function(){
+    resize();
+  });
+
+  resize();
+  initParticles();
+  requestAnimationFrame(tick);
+
+})();
+</script>
+</body>
+</html>
