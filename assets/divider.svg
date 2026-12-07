@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 28" width="840" height="28" role="img" aria-label="section divider">
 <!-- Hand-authored divider: one tile from the stack, at rest on a hairline.
-     Neutral greys that sit on both GitHub themes; the steel-blue rim is the only accent.
+     The tile is the secondary accent (amber, #E5A54B) with a primary (glacier blue, #6EA8DC) rim:
+     the whole palette pairing on one object. Hairlines are neutral grey so they sit on both themes.
      Shading follows the stack: top 100%, left 70%, right 45%. -->
 <defs>
   <linearGradient id="fadeL" x1="0" x2="1">
@@ -17,8 +18,8 @@
 <!-- contact shadow -->
 <ellipse cx="420" cy="22.5" rx="15" ry="3" fill="#1F2328" opacity=".12"/>
 <!-- the tile -->
-<polygon points="420,3 433,10.5 420,18 407,10.5" fill="#8B949E"/>
-<polygon points="407,10.5 420,18 420,24 407,16.5" fill="#61686F"/>
-<polygon points="433,10.5 420,18 420,24 433,16.5" fill="#3E4347"/>
-<polygon points="420,3 433,10.5 420,18 407,10.5" fill="none" stroke="#7C9CBF" stroke-width="1"/>
+<polygon points="420,3 433,10.5 420,18 407,10.5" fill="#E5A54B"/>
+<polygon points="407,10.5 420,18 420,24 407,16.5" fill="#A07335"/>
+<polygon points="433,10.5 420,18 420,24 433,16.5" fill="#674A22"/>
+<polygon points="420,3 433,10.5 420,18 407,10.5" fill="none" stroke="#6EA8DC" stroke-width="1"/>
 </svg>
