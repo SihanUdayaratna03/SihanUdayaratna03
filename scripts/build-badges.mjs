@@ -1,67 +1,47 @@
 #!/usr/bin/env node
-// Builds the footer links in assets/badges/ as small flat-square badges in the
-// README palette: surface fill, hairline border, primary-accent icon, muted-grey
-// text. Shields.io can't do this: it always renders badge text in white, and
-// LinkedIn's mark is no longer in Simple Icons. These are deliberately quiet,
-// 20px tall like a flat badge, a sign-off rather than a call to action.
+// Prints the README footer: three tiny shields.io "flat" badges (LinkedIn,
+// Portfolio, Email), each rendered at height="18" so the size is exact.
 //
-//   node scripts/build-badges.mjs
+//   node scripts/build-badges.mjs        # paste the output over the footer in README.md
 //
-// The README links each image; the SVG itself carries no link (GitHub serves
-// README images through its proxy, where links inside an SVG don't work).
+// Fill: a low-saturation tint of the primary accent (22% of #6EA8DC over the
+// #161B22 surface), so the badges sit in the palette without drawing the eye.
+// Icons are white, inlined as base64 data URIs: Simple Icons no longer ships a
+// LinkedIn mark, and one icon source keeps the three consistent.
 
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(await readFile(join(ROOT, 'stack.config.json'), 'utf8'));
 
-const P = {
-  fill: cfg.palette.dark.primary, // icon: primary accent
-  cell: '#161B22',                // badge body: surface
-  line: '#30363D',                // hairline border
-  text: '#8B949E',                // label: muted grey
-};
-const H = 20, ICON = 12, PADL = 6, GAP = 5, PADR = 7, SIZE = 11;
-// Rough Verdana advances at 11px, so each badge hugs its label.
-const advance = (ch) => /[iljI]/.test(ch) ? 3.3 : /[ftr]/.test(ch) ? 4.2 : /[A-Z]/.test(ch) ? 7.4 : 6.6;
-const textWidth = (t) => [...t].reduce((w, ch) => w + advance(ch), 0);
-const FONT = `Verdana,'DejaVu Sans','Segoe UI',Geneva,sans-serif`;
+const SURFACE = '#161B22', TINT = 0.22, HEIGHT = 18, INK = '#FFFFFF';
+const mix = (a, b, t) => [1, 3, 5].map((i) =>
+  Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t)
+    .toString(16).padStart(2, '0')).join('').toUpperCase();
+const FILL = mix(SURFACE, cfg.palette.dark.primary, TINT);
 
-// Icons are drawn in a 20×20 box: filled glyph in the accent, details knocked
-// out in the cell colour, so all three share one drawing style.
-const ICONS = {
-  // LinkedIn's mark, from devicon's linkedin-plain (128×128).
-  linkedin: `<path transform="scale(0.15625)" fill="${P.fill}" d="M116 3H12a8.91 8.91 0 00-9 8.8v104.42a8.91 8.91 0 009 8.78h104a8.93 8.93 0 009-8.81V11.77A8.93 8.93 0 00116 3zM39.17 107H21.06V48.73h18.11zm-9-66.21a10.5 10.5 0 1110.49-10.5 10.5 10.5 0 01-10.54 10.48zM107 107H88.89V78.65c0-6.75-.12-15.44-9.41-15.44s-10.87 7.36-10.87 15V107H50.53V48.73h17.36v8h.24c2.42-4.58 8.32-9.41 17.13-9.41C103.6 47.28 107 59.35 107 75z"/>`,
-  // A globe: the web, for the portfolio site.
-  portfolio: `<circle cx="10" cy="10" r="9" fill="${P.fill}"/>
-    <g fill="none" stroke="${P.cell}" stroke-width="1.4"><ellipse cx="10" cy="10" rx="3.8" ry="9"/><path d="M1 10h18M2.6 5.6h14.8M2.6 14.4h14.8"/></g>`,
-  // An envelope.
-  email: `<rect x="0.5" y="3" width="19" height="14" rx="2" fill="${P.fill}"/>
-    <path d="M1.8 4.6 10 11 18.2 4.6" fill="none" stroke="${P.cell}" stroke-width="1.6" stroke-linejoin="round"/>`,
-};
-
-const BADGES = [
-  { file: 'linkedin', label: 'LinkedIn' },
-  { file: 'portfolio', label: 'Portfolio' },
-  { file: 'email', label: 'Email' },
+const LINKS = [
+  {
+    label: 'LinkedIn', href: 'https://www.linkedin.com/in/sihan-udayaratna',
+    // LinkedIn's mark, from devicon's linkedin-plain.
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path fill="${INK}" d="M116 3H12a8.91 8.91 0 00-9 8.8v104.42a8.91 8.91 0 009 8.78h104a8.93 8.93 0 009-8.81V11.77A8.93 8.93 0 00116 3zM39.17 107H21.06V48.73h18.11zm-9-66.21a10.5 10.5 0 1110.49-10.5 10.5 10.5 0 01-10.54 10.48zM107 107H88.89V78.65c0-6.75-.12-15.44-9.41-15.44s-10.87 7.36-10.87 15V107H50.53V48.73h17.36v8h.24c2.42-4.58 8.32-9.41 17.13-9.41C103.6 47.28 107 59.35 107 75z"/></svg>`,
+  },
+  {
+    label: 'Portfolio', href: 'https://sihan-udayaratna-n2lh.vercel.app/',
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><g fill="none" stroke="${INK}" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><ellipse cx="10" cy="10" rx="3.8" ry="8.6"/><path d="M1.4 10h17.2"/></g></svg>`,
+  },
+  {
+    label: 'Email', href: 'mailto:sihanudayaratna92@gmail.com',
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"><rect x="1.3" y="3.8" width="17.4" height="12.4" rx="1.6"/><path d="M1.8 4.6 10 11 18.2 4.6"/></g></svg>`,
+  },
 ];
 
-const svg = ({ file, label }) => {
-  const W = Math.round(PADL + ICON + GAP + textWidth(label) + PADR);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label}">
-<!-- Generated by scripts/build-badges.mjs. Do not edit by hand. -->
-<title>${label}</title>
-<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" fill="${P.cell}" stroke="${P.line}"/>
-<g transform="translate(${PADL} ${(H - ICON) / 2}) scale(${ICON / 20})">${ICONS[file]}</g>
-<text x="${PADL + ICON + GAP}" y="${H / 2 + 0.5}" dominant-baseline="central" font-family="${FONT}" font-size="${SIZE}" fill="${P.text}">${label}</text>
-</svg>
-`;
+const badge = ({ label, icon }) => {
+  const logo = encodeURIComponent('data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64'));
+  return `https://img.shields.io/badge/${encodeURIComponent(label)}-${FILL}?style=flat&labelColor=${FILL}&logo=${logo}`;
 };
 
-await mkdir(join(ROOT, 'assets', 'badges'), { recursive: true });
-for (const b of BADGES) {
-  await writeFile(join(ROOT, 'assets', 'badges', `${b.file}.svg`), svg(b));
-  console.log(`wrote assets/badges/${b.file}.svg`);
-}
+console.log(LINKS.map((l) =>
+  `<a href="${l.href}"><img height="${HEIGHT}" alt="${l.label}" src="${badge(l)}" /></a>`).join('&nbsp;\n'));
