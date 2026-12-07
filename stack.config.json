@@ -1,0 +1,46 @@
+{
+  "$comment": "Bottom layer first. Each tech: name (label), slug (devicon icon folder), optional variant (default 'original'), optional brand hex (tints the tile), optional recolor.{dark|light} map of logo hex -> replacement hex for logos that vanish on that theme's tiles. Rebuild: node scripts/build-stack.mjs",
+  "devicon": "2.18.0",
+  "palette": {
+    "void": "#0B0B14",
+    "cyan": "#00E5FF",
+    "violet": "#9B5CFF",
+    "magenta": "#FF2FD0"
+  },
+  "layers": [
+    {
+      "label": "LANGUAGES",
+      "techs": [
+        { "name": "Python", "slug": "python", "brand": "#3776AB" },
+        { "name": "Go", "slug": "go", "variant": "original-wordmark", "brand": "#00ADD8" },
+        { "name": "TypeScript", "slug": "typescript", "brand": "#3178C6" },
+        { "name": "Java", "slug": "java", "brand": "#EA2D2E" }
+      ]
+    },
+    {
+      "label": "TOOLS",
+      "techs": [
+        { "name": "React", "slug": "react", "brand": "#61DAFB" },
+        { "name": "Docker", "slug": "docker", "brand": "#2496ED" },
+        { "name": "Kubernetes", "slug": "kubernetes", "brand": "#326CE5" },
+        { "name": "Terraform", "slug": "terraform", "brand": "#7B42BC" },
+        { "name": "Argo CD", "slug": "argocd", "brand": "#EF7B4D" }
+      ]
+    },
+    {
+      "label": "DATA",
+      "techs": [
+        { "name": "PostgreSQL", "slug": "postgresql", "brand": "#336791" },
+        { "name": "MongoDB", "slug": "mongodb", "brand": "#47A248" },
+        { "name": "Redis", "slug": "redis", "brand": "#DC382D" }
+      ]
+    },
+    {
+      "label": "CLOUD",
+      "techs": [
+        { "name": "AWS", "slug": "amazonwebservices", "brand": "#FF9900", "recolor": { "dark": { "#252f3e": "#EDEBFF" } } },
+        { "name": "Google Cloud", "slug": "googlecloud", "brand": "#4285F4" }
+      ]
+    }
+  ]
+}
