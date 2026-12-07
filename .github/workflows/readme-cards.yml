@@ -1,8 +1,8 @@
 name: Update README cards
 
 # The public github-readme-stats.vercel.app instance is paused (HTTP 503
-# DEPLOYMENT_PAUSED as of Dec 2026), so the stats, top-languages and repo-pin
-# cards are rendered here and committed to assets/cards/ instead.
+# DEPLOYMENT_PAUSED as of Dec 2026), so the stats and top-languages cards are
+# rendered here and committed to assets/cards/ instead.
 
 on:
   schedule:
@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The README palette: void / cyan / violet / magenta.
-  THEME: bg_color=0B0B14&title_color=FF2FD0&icon_color=00E5FF&text_color=9B5CFF&ring_color=00E5FF&hide_border=true
+  # README palette: surface #161B22, primary #E6EDF3, muted #8B949E, accent #7C9CBF.
+  THEME: bg_color=161B22&title_color=E6EDF3&icon_color=7C9CBF&text_color=8B949E&ring_color=7C9CBF&hide_border=true&border_radius=6
   # Optional repo secret CARDS_TOKEN (a PAT with repo + read:user) makes
   # count_private and private languages count. Falls back to public-only data.
   TOKEN: ${{ secrets.CARDS_TOKEN || secrets.GITHUB_TOKEN }}
@@ -42,46 +42,13 @@ jobs:
         uses: stats-organization/github-readme-stats-action@v2.1.1
         with:
           card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&${{ env.THEME }}
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=6&${{ env.THEME }}
           path: assets/cards/top-langs.svg
           token: ${{ env.TOKEN }}
           fail_on_error: "true"
 
-      - name: Pin — launchpad
-        uses: stats-organization/github-readme-stats-action@v2.1.1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=launchpad&${{ env.THEME }}
-          path: assets/cards/pin-launchpad.svg
-          token: ${{ env.TOKEN }}
-          fail_on_error: "true"
-
-      - name: Pin — launchpad-config
-        uses: stats-organization/github-readme-stats-action@v2.1.1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=launchpad-config&${{ env.THEME }}
-          path: assets/cards/pin-launchpad-config.svg
-          token: ${{ env.TOKEN }}
-          fail_on_error: "true"
-
-      - name: Pin — Praxis-Agents
-        uses: stats-organization/github-readme-stats-action@v2.1.1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=Praxis-Agents&${{ env.THEME }}
-          path: assets/cards/pin-praxis-agents.svg
-          token: ${{ env.TOKEN }}
-          fail_on_error: "true"
-
-      - name: Pin — Astro-AI
-        uses: stats-organization/github-readme-stats-action@v2.1.1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=Astro-AI&${{ env.THEME }}
-          path: assets/cards/pin-astro-ai.svg
-          token: ${{ env.TOKEN }}
-          fail_on_error: "true"
+      - name: Mute off-palette colours (language bars)
+        run: node scripts/mute-cards.mjs assets/cards/stats.svg assets/cards/top-langs.svg
 
       - name: Commit cards
         run: |
@@ -89,6 +56,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/cards
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
-          git commit -m "chore(cards): refresh README stat and pin cards [skip ci]"
+          git commit -m "chore(cards): refresh README stat cards [skip ci]"
           git pull --rebase origin main
           git push origin HEAD:main
