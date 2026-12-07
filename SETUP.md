@@ -1,47 +1,113 @@
 # Profile setup
 
-This repository is the special `SihanUdayaratna03/SihanUdayaratna03` profile repo:
-its `README.md` is rendered on https://github.com/SihanUdayaratna03.
+## The repo
 
-## Auto-generated graphics
+GitHub renders a profile README only from a **public** repository whose name is
+**exactly your username**, with `README.md` at its root on the default branch.
+For this profile that is:
 
-| Workflow | Schedule (UTC) | Output |
-| --- | --- | --- |
-| `.github/workflows/snake.yml` | daily 00:00 | `assets/snake/github-snake.svg`, `assets/snake/github-snake-dark.svg` |
-| `.github/workflows/profile-3d.yml` | daily 00:30 | `assets/3d-contrib/*.svg` (README uses `profile-night-rainbow.svg` and `profile-season-animate.svg`) |
+```
+SihanUdayaratna03/SihanUdayaratna03
+```
 
-Each workflow commits its own output back to `main` as `github-actions[bot]`
-with `[skip ci]` in the message.
+Created with:
 
-## Required repo setting
+```sh
+gh repo create SihanUdayaratna03 --public --description "Profile README"
+```
 
-Actions need write access to push the generated SVGs:
+## Palette
+
+Every asset and card parameter uses the same four colours:
+
+| Role | Hex |
+| --- | --- |
+| void (base) | `#0B0B14` |
+| cyan | `#00E5FF` |
+| violet | `#9B5CFF` |
+| magenta | `#FF2FD0` |
+
+They live in `stack.config.json` (`palette`), the `THEME` env of
+`.github/workflows/readme-cards.yml`, and the query strings in `README.md`.
+
+## The isometric stack
+
+`assets/stack-dark.svg` and `assets/stack-light.svg` are **generated**: never edit them by hand.
+
+```sh
+node scripts/build-stack.mjs            # rebuild both SVGs (Node 18+, no npm install)
+node scripts/build-stack.mjs --refresh  # also re-download logos into .cache/
+```
+
+### Add a technology
+
+Add one line to the right layer in `stack.config.json`, then rebuild:
+
+```json
+{ "name": "Rust", "slug": "rust", "brand": "#DEA584" }
+```
+
+- `slug`: the folder name on devicon (<https://devicon.dev>), e.g. `rust`, `nextjs`, `grafana`.
+- `variant` (optional): which devicon file to use, default `original`
+  (others: `plain`, `original-wordmark`, `line`, …; check the icon's folder).
+- `brand` (optional): tints the tile's faces.
+- `recolor` (optional): `{ "dark": { "#000000": "#EDEBFF" } }` swaps logo colours that
+  disappear on one theme's tiles (AWS uses this for its dark wordmark).
+
+Layers are bottom-first. Platforms widen automatically so the base is always the widest.
+After rebuilding, open both SVGs in a browser and check that names don't collide.
+Very long names may need a larger `gapX` in the `G` block of `scripts/build-stack.mjs`.
+
+Commit `stack.config.json` and both SVGs together.
+
+## Auto-updated cards
+
+`.github/workflows/readme-cards.yml` runs daily at 03:00 UTC (and on demand) and
+writes `assets/cards/` with
+[stats-organization/github-readme-stats-action](https://github.com/stats-organization/github-readme-stats-action):
+stats, top languages, and four repo pins. To change which repos are pinned, edit
+the `Pin —` steps **and** the matching `<img>` paths in `README.md`.
+
+```sh
+gh workflow run readme-cards.yml
+gh run list --workflow readme-cards.yml --limit 3
+```
+
+**Private contributions.** With the default `GITHUB_TOKEN` the cards count public
+data only, so `count_private=true` has no effect. To include private repos, create a
+fine-grained or classic PAT with `repo` + `read:user` and save it as the
+repo secret `CARDS_TOKEN`:
+
+```sh
+gh secret set CARDS_TOKEN
+```
+
+The workflow needs **Read and write** workflow permissions (already set):
 
 ```sh
 gh api -X PUT repos/SihanUdayaratna03/SihanUdayaratna03/actions/permissions/workflow \
   -f default_workflow_permissions=write
 ```
 
-(Equivalent UI: *Settings → Actions → General → Workflow permissions → Read and write*.)
-Each workflow also declares `permissions: contents: write`.
+## External services the README depends on
 
-## Running manually
+| Service | Used for | If it goes down |
+| --- | --- | --- |
+| `raw.githubusercontent.com` | serving every SVG in `assets/` | GitHub itself is down; nothing renders anyway |
+| `capsule-render.vercel.app` | header and footer wave banners | the banners show as broken images; replace them with a static SVG in `assets/` |
+| `readme-typing-svg.demolab.com` | the typing line under the header | one line goes blank or broken; the alt text still lists the lines |
+| `streak-stats.demolab.com` | contribution streak card | that card breaks; stats and languages are unaffected (they're local) |
+| `img.shields.io` | the three "Reach me" badges | badges break, but the links still work (they wrap the images) |
+| `cdn.jsdelivr.net` (devicon) | **build time only**: logo downloads | rebuilding with a *new* logo fails; the existing SVGs are self-contained and keep working. Cached logos in `.cache/` still build offline |
+| GitHub Actions + `stats-organization/github-readme-stats-action` | daily refresh of `assets/cards/` | the cards stop updating but keep showing the last committed version |
 
-```sh
-gh workflow run snake.yml
-gh workflow run profile-3d.yml
-gh run list --limit 5
-```
+Not used: `github-readme-stats.vercel.app`. Its public deployment returned
+`503 DEPLOYMENT_PAUSED` in Dec 2026, which is why the cards are generated by the workflow instead.
 
-## Changing the 3D theme
+## GitHub's README sanitizer
 
-`profile-3d-contrib` produces several variants into `assets/3d-contrib/`
-(e.g. `profile-gitblock.svg`, `profile-night-view.svg`, `profile-green-animate.svg`).
-Swap the filename in `README.md` to use another one.
-
-## Troubleshooting
-
-- **Broken image in README**: check the file actually exists at the path the README
-  references: `gh api repos/SihanUdayaratna03/SihanUdayaratna03/contents/assets/3d-contrib --jq '.[].name'`.
-- **Push rejected (403)** in a workflow: workflow permissions are still read-only (see above).
-- **Stale image**: GitHub's image proxy caches for a while; a hard refresh usually fixes it.
+GitHub strips `<script>`, `<style>`, `class`, `id` and `<iframe>` from README HTML.
+All motion here is inside SVG files loaded as images (SMIL `<animate>` /
+`<animateTransform>`), which GitHub serves through its image proxy, unmodified.
+Light/dark switching uses `<picture><source media="(prefers-color-scheme: dark)">`,
+which GitHub supports.
