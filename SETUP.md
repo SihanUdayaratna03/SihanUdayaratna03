@@ -36,7 +36,7 @@ gh run list --limit 5
 ## Changing the 3D theme
 
 `profile-3d-contrib` produces several variants into `assets/3d-contrib/`
-(e.g. `profile-gitblue.svg`, `profile-night-view.svg`, `profile-green-animate.svg`).
+(e.g. `profile-gitblock.svg`, `profile-night-view.svg`, `profile-green-animate.svg`).
 Swap the filename in `README.md` to use another one.
 
 ## Troubleshooting
