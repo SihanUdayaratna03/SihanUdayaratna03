@@ -1,49 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 40" width="840" height="40" role="img" aria-label="section divider">
-<!-- Hand-authored divider: a single isometric tile from the stack, on a neon hairline. Palette: #0B0B14 #00E5FF #9B5CFF #FF2FD0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 28" width="840" height="28" role="img" aria-label="section divider">
+<!-- Hand-authored divider: one tile from the stack, at rest on a hairline.
+     Neutral greys that sit on both GitHub themes; the steel-blue rim is the only accent.
+     Shading follows the stack: top 100%, left 70%, right 45%. -->
 <defs>
-  <linearGradient id="line" x1="0" x2="1" y1="0" y2="0">
-    <stop offset="0" stop-color="#00E5FF" stop-opacity="0"/>
-    <stop offset=".22" stop-color="#00E5FF" stop-opacity=".85"/>
-    <stop offset=".5" stop-color="#9B5CFF" stop-opacity=".9"/>
-    <stop offset=".78" stop-color="#FF2FD0" stop-opacity=".85"/>
-    <stop offset="1" stop-color="#FF2FD0" stop-opacity="0"/>
+  <linearGradient id="fadeL" x1="0" x2="1">
+    <stop offset="0" stop-color="#8B949E" stop-opacity="0"/>
+    <stop offset="1" stop-color="#8B949E" stop-opacity=".45"/>
   </linearGradient>
-  <linearGradient id="sweep" x1="0" x2="1" y1="0" y2="0">
-    <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
-    <stop offset=".5" stop-color="#ffffff" stop-opacity=".9"/>
-    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  <linearGradient id="fadeR" x1="0" x2="1">
+    <stop offset="0" stop-color="#8B949E" stop-opacity=".45"/>
+    <stop offset="1" stop-color="#8B949E" stop-opacity="0"/>
   </linearGradient>
-  <filter id="g" x="-50%" y="-300%" width="200%" height="700%" color-interpolation-filters="sRGB">
-    <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="b"/>
-    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <clipPath id="lineClip"><rect x="0" y="18" width="840" height="4"/></clipPath>
 </defs>
-
-<!-- hairline, broken around the tile -->
-<rect x="40" y="19.5" width="345" height="1" fill="url(#line)" filter="url(#g)"/>
-<rect x="455" y="19.5" width="345" height="1" fill="url(#line)" filter="url(#g)"/>
-
-<!-- a soft light that travels the line every 7s -->
-<g clip-path="url(#lineClip)">
-  <rect x="-120" y="19" width="120" height="2" fill="url(#sweep)" opacity=".55">
-    <animate attributeName="x" values="-120;840" dur="7s" repeatCount="indefinite"/>
-  </rect>
-</g>
-
-<!-- end ticks: tiny isometric diamonds -->
-<polygon points="384,20 390,16.5 396,20 390,23.5" fill="none" stroke="#00E5FF" stroke-width="1" opacity=".8"/>
-<polygon points="444,20 450,16.5 456,20 450,23.5" fill="none" stroke="#FF2FD0" stroke-width="1" opacity=".8"/>
-
-<!-- the tile: top 100%, left 70%, right 45% of #9B5CFF; same light direction as the stack -->
-<g>
-  <animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="6s" repeatCount="indefinite"/>
-  <polygon points="420,6 434.72,14.5 420,23 405.28,14.5" fill="none" stroke="#9B5CFF" stroke-width="2" filter="url(#g)" opacity=".7">
-    <animate attributeName="opacity" values=".35;.8;.35" dur="8s" repeatCount="indefinite"/>
-  </polygon>
-  <polygon points="420,6 434.72,14.5 420,23 405.28,14.5" fill="#9B5CFF"/>
-  <polygon points="405.28,14.5 420,23 420,32 405.28,23.5" fill="#6C40B3"/>
-  <polygon points="434.72,14.5 420,23 420,32 434.72,23.5" fill="#462973"/>
-  <polygon points="420,6 434.72,14.5 420,23 405.28,14.5" fill="none" stroke="#D9C7FF" stroke-width="1"/>
-</g>
+<rect x="120" y="14" width="270" height="1" fill="url(#fadeL)"/>
+<rect x="450" y="14" width="270" height="1" fill="url(#fadeR)"/>
+<!-- contact shadow -->
+<ellipse cx="420" cy="22.5" rx="15" ry="3" fill="#1F2328" opacity=".12"/>
+<!-- the tile -->
+<polygon points="420,3 433,10.5 420,18 407,10.5" fill="#8B949E"/>
+<polygon points="407,10.5 420,18 420,24 407,16.5" fill="#61686F"/>
+<polygon points="433,10.5 420,18 420,24 433,16.5" fill="#3E4347"/>
+<polygon points="420,3 433,10.5 420,18 407,10.5" fill="none" stroke="#7C9CBF" stroke-width="1"/>
 </svg>
