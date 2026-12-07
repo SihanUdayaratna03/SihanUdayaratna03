@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # README palette: surface #161B22, primary #E6EDF3, muted #8B949E, accent #7C9CBF.
-  THEME: bg_color=161B22&title_color=E6EDF3&icon_color=7C9CBF&text_color=8B949E&ring_color=7C9CBF&hide_border=true&border_radius=6
+  # README palette: surface #161B22, text #E6EDF3, muted #8B949E, primary accent #6EA8DC (icons), secondary #E5A54B (rank ring only).
+  THEME: bg_color=161B22&title_color=E6EDF3&icon_color=6EA8DC&text_color=8B949E&ring_color=E5A54B&hide_border=true&border_radius=6
   # Optional repo secret CARDS_TOKEN (a PAT with repo + read:user) makes
   # count_private and private languages count. Falls back to public-only data.
   TOKEN: ${{ secrets.CARDS_TOKEN || secrets.GITHUB_TOKEN }}
@@ -47,7 +47,7 @@ jobs:
           token: ${{ env.TOKEN }}
           fail_on_error: "true"
 
-      - name: Mute off-palette colours (language bars)
+      - name: Mute off-palette colours (language bars, to logo saturation)
         run: node scripts/mute-cards.mjs assets/cards/stats.svg assets/cards/top-langs.svg
 
       - name: Commit cards

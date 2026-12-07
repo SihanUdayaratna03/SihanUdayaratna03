@@ -1,12 +1,13 @@
 {
-  "$comment": "Bottom layer first. Each tech: name (label under the tile), slug (devicon icon folder), optional variant (default 'original'), optional recolor.{dark|light} map of logo hex -> replacement for logos that vanish on that theme's tiles. Rebuild: node scripts/build-stack.mjs",
+  "$comment": "Bottom layer first. Each tech: name (label under the tile), slug (devicon icon folder), optional variant (default 'original'), optional recolor.{dark|light} map of logo hex -> replacement for logos that vanish on that theme's tiles. palette.*.primary is the rim-light and layer-label accent. Rebuild: node scripts/build-stack.mjs",
   "devicon": "2.18.0",
+  "saturation": 0.88,
   "palette": {
     "dark": {
       "platform": "#22272E",
       "tile": "#2D333B",
-      "accent": "#7C9CBF",
-      "label": "#8B949E",
+      "primary": "#6EA8DC",
+      "label": "#6EA8DC",
       "name": "#C9D1D9",
       "edge": "rgba(139,148,158,0.22)",
       "shadow": "#010409"
@@ -14,8 +15,8 @@
     "light": {
       "platform": "#EAEEF2",
       "tile": "#FFFFFF",
-      "accent": "#4B6B92",
-      "label": "#D0D7DE",
+      "primary": "#2F6CA8",
+      "label": "#E3EEF8",
       "name": "#424A53",
       "edge": "rgba(31,35,40,0.16)",
       "shadow": "#1F2328"
@@ -52,7 +53,15 @@
     {
       "label": "CLOUD",
       "techs": [
-        { "name": "AWS", "slug": "amazonwebservices", "recolor": { "dark": { "#252f3e": "#E6EDF3" } } },
+        {
+          "name": "AWS",
+          "slug": "amazonwebservices",
+          "recolor": {
+            "dark": {
+              "#252f3e": "#E6EDF3"
+            }
+          }
+        },
         { "name": "Google Cloud", "slug": "googlecloud" }
       ]
     }

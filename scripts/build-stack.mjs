@@ -10,8 +10,8 @@
 //
 // Lighting rules (deliberately strict): depth comes from luminance only.
 // Top faces 100%, left faces 70%, right faces 45%, one light direction for
-// everything, a 1px rim light in the single accent colour, and soft contact
-// shadows built from stacked low-opacity polygons. No blur, no glow, no hue.
+// everything, a 1px rim light in the primary accent, and soft contact
+// shadows built from stacked low-opacity polygons. No blur, no glow; colour comes from the logos and the one rim accent.
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -40,7 +40,7 @@ const G = {
   widthStep: 46,   // each platform is at least this much narrower per side than the one below
   logo: 0.78,      // logo side as a fraction of tile side
   bob: 2.5,        // tile bob amplitude: barely there on purpose
-  saturation: 0.65 // logos are muted so the page reads as one system
+  saturation: cfg.saturation ?? 0.88 // logos near brand colour; neutral tiles keep them from clashing
 };
 
 const SHADE = { top: 1, left: 0.7, right: 0.45 };
@@ -168,7 +168,7 @@ function build(themeName, logos) {
   <polygon points="${pts(fc.right)}" fill="${shade(top, SHADE.right)}"/>
   <polyline points="${pts([fc.left[3], fc.left[2], fc.right[3]])}" fill="none" stroke="${T.edge}" stroke-width="1"/>
   <polyline points="${pts([fc.top[3], fc.left[3]])} ${pts([fc.top[2], fc.left[2]])}" fill="none" stroke="${T.edge}" stroke-width="1"/>
-  <polygon points="${pts(fc.top)}" fill="none" stroke="${T.accent}" stroke-width="1" opacity=".9"/>
+  <polygon points="${pts(fc.top)}" fill="none" stroke="${T.primary}" stroke-width="1" opacity=".9"/>
   <text transform="matrix(${f(C)},-0.5,0,1,${f(lx)},${f(ly)})" text-anchor="middle" dominant-baseline="central" font-family="${FONT}" font-size="${LABEL}" font-weight="600" letter-spacing="3.5" fill="${T.label}">${layer.label}</text>
 </g>`);
 
@@ -204,7 +204,7 @@ function build(themeName, logos) {
     <polygon points="${pts(tf.right)}" fill="${shade(T.tile, SHADE.right)}"/>
     <polyline points="${pts([tf.top[3], tf.left[3]])}" fill="none" stroke="${T.edge}" stroke-width="1"/>
     <polyline points="${pts([tf.top[2], tf.left[2]])}" fill="none" stroke="${T.edge}" stroke-width="1"/>
-    <polygon points="${pts(tf.top)}" fill="none" stroke="${T.accent}" stroke-width="1" opacity=".75"/>
+    <polygon points="${pts(tf.top)}" fill="none" stroke="${T.primary}" stroke-width="1" opacity=".75"/>
     <g filter="url(#mute)"><g transform="matrix(${f(a)},${f(b)},${f(c)},${f(d)},${f(e)},${f(ff)})"><title>${tech.name}</title>${lg.inner}</g></g>
   </g>
 </g>`);

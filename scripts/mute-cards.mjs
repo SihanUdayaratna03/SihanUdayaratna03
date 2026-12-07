@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Desaturates every colour in the generated stat cards that is not part of the
 // README palette, so third-party colours (e.g. the per-language bars in the
-// top-languages card) sit at the same muted saturation as the stack's logos.
+// top-languages card) sit at the same saturation as the stack's logos (88%).
 //
 //   node scripts/mute-cards.mjs assets/cards/*.svg
 //
@@ -10,8 +10,8 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 
-const SATURATION = 0.65;
-const PALETTE = new Set(['#0d1117', '#161b22', '#21262d', '#30363d', '#8b949e', '#c9d1d9', '#e6edf3', '#7c9cbf']);
+const SATURATION = 0.88;
+const PALETTE = new Set(['#0d1117', '#161b22', '#21262d', '#30363d', '#8b949e', '#c9d1d9', '#e6edf3', '#6ea8dc', '#e5a54b']);
 
 const expand = (h) => (h.length === 4 ? '#' + [...h.slice(1)].map((c) => c + c).join('') : h).toLowerCase();
 function mute(h) {
